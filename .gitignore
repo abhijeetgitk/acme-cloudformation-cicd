@@ -1,0 +1,37 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Secrets and credentials
+secrets/
+.aws/
+credentials
+*.secret
+
+# SSL certificates and private keys
+certificates/
+private/
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+
+# Certbot
+letsencrypt/
+acme-cert-import/
+
+# Python virtual environment
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+.DS_Store
+config/acme-config.env
