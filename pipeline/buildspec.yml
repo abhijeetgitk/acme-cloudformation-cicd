@@ -1,0 +1,42 @@
+version: 0.2
+
+phases:
+  install:
+    commands:
+      - echo "Initializing AWS CodeBuild environment"
+      - aws --version
+
+  pre_build:
+    commands:
+      - echo "Validating CloudFormation template"
+      - |
+        aws cloudformation validate-template \
+          --template-body file://cloudformation/main.yaml \
+          --region ap-south-1
+
+  build:
+    commands:
+      - echo "Retrieving ACM certificate ARN from Parameter Store"
+      - |
+        set -e
+
+        CERT_ARN=$(aws ssm get-parameter \
+          --name "/acme/securitytest-site/acm-certificate-arn" \
+          --region ap-south-1 \
+          --query Parameter.Value \
+          --output text)
+
+        if [ -z "$CERT_ARN" ]; then
+          echo "ERROR: ACM certificate ARN not found"
+          exit 1
+        fi
+
+        echo "Starting CloudFormation deployment"
+
+        aws cloudformation deploy \
+          --template-file cloudformation/main.yaml \
+          --stack-name acme-cloudformation-cicd \
+          --parameter-overrides AcmCertificateArn="$CERT_ARN" \
+          --region ap-south-1
+
+        echo "CloudFormation deployment completed"
