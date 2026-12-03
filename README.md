@@ -40,3 +40,23 @@ AWS Infrastructure
 
 Never commit EAB credentials, private keys, SSL certificates,
 AWS access keys, or other sensitive information.
+
+## CI/CD Pipeline Workflow
+
+The automated infrastructure deployment workflow is:
+
+1. Developer pushes changes to the GitHub main branch.
+2. AWS CodePipeline detects the repository change.
+3. AWS CodeBuild retrieves the source code.
+4. CodeBuild validates the CloudFormation template.
+5. CodeBuild retrieves the ACM certificate ARN from AWS Systems Manager Parameter Store.
+6. AWS CloudFormation deploys or updates the infrastructure stack.
+
+## Certificate Renewal Workflow
+
+1. Certbot checks certificate renewal on the scheduled systemd timer.
+2. Sectigo ACME performs certificate renewal using EAB.
+3. The Certbot deploy hook runs after successful renewal.
+4. The renewed certificate is imported into AWS Certificate Manager.
+5. The Application Load Balancer continues using the ACM certificate ARN.
+
